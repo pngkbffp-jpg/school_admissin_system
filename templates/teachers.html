@@ -1,0 +1,38 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Teacher List</h1>
+  {% if session.user_role == 'SchoolHeadTeacher' %}
+    <a class="button" href="{{ url_for('add_teacher') }}">Add Teacher</a>
+  {% endif %}
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Subject</th>
+      <th>Email</th>
+      <th>Phone</th>
+      {% if session.user_role == 'SchoolHeadTeacher' %}<th>Actions</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for teacher in teachers %}
+    <tr>
+      <td>{{ teacher.name }}</td>
+      <td>{{ teacher.subject }}</td>
+      <td>{{ teacher.email }}</td>
+      <td>{{ teacher.phone }}</td>
+      {% if session.user_role == 'SchoolHeadTeacher' %}
+      <td>
+        <a class="small-button" href="{{ url_for('edit_teacher', teacher_id=teacher.id) }}">Edit</a>
+        <form action="{{ url_for('delete_teacher', teacher_id=teacher.id) }}" method="post" class="inline-form">
+          <button class="small-button danger" type="submit">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

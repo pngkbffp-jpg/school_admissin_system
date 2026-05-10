@@ -1,0 +1,37 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Enrollments</h1>
+  {% if session.user_role == 'SchoolHeadTeacher' %}
+  <a class="button" href="{{ url_for('add_enrollment') }}">Add Enrollment</a>
+  {% endif %}
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Student</th>
+      <th>Term</th>
+      <th>Enrollment Date</th>
+      <th>Status</th>
+      {% if session.user_role == 'SchoolHeadTeacher' %}<th>Actions</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for enrollment in enrollments %}
+    <tr>
+      <td>{{ enrollment.student.name }}</td>
+      <td>{{ enrollment.term.name }}</td>
+      <td>{{ enrollment.enrollment_date.strftime('%Y-%m-%d') }}</td>
+      <td>{{ enrollment.status }}</td>
+      {% if session.user_role == 'SchoolHeadTeacher' %}
+      <td>
+        <form action="{{ url_for('delete_enrollment', enrollment_id=enrollment.id) }}" method="post" class="inline-form">
+          <button class="small-button danger" type="submit">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

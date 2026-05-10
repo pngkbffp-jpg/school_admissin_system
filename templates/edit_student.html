@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card">
+  <h1>{{ action }} Student</h1>
+  <form method="post">
+    <label for="name">Student Name</label>
+    <input id="name" name="name" type="text" required value="{{ student.name if student else '' }}">
+
+    <label for="grade">Grade</label>
+    <input id="grade" name="grade" type="text" required value="{{ student.grade if student else '' }}">
+
+    <label for="guardian">Guardian</label>
+    <input id="guardian" name="guardian" type="text" required value="{{ student.guardian if student else '' }}">
+
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes">{{ student.notes if student else '' }}</textarea>
+
+    <button type="submit">{{ action }}</button>
+    <a class="button secondary" href="{{ url_for('students') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

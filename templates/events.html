@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>School Events</h1>
+  {% if session.user_role == 'SchoolHeadTeacher' %}
+  <a class="button" href="{{ url_for('add_event') }}">Add Event</a>
+  {% endif %}
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Title</th>
+      <th>Type</th>
+      <th>Location</th>
+      <th>Time</th>
+      {% if session.user_role == 'SchoolHeadTeacher' %}<th>Actions</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for event in events %}
+    <tr>
+      <td>{{ event.date.strftime('%Y-%m-%d') }}</td>
+      <td>{{ event.title }}</td>
+      <td>{{ event.event_type }}</td>
+      <td>{{ event.location }}</td>
+      <td>{{ event.start_time }} - {{ event.end_time }}</td>
+      {% if session.user_role == 'SchoolHeadTeacher' %}
+      <td>
+        <a class="small-button" href="{{ url_for('edit_event', event_id=event.id) }}">Edit</a>
+        <form action="{{ url_for('delete_event', event_id=event.id) }}" method="post" class="inline-form">
+          <button class="small-button danger" type="submit">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

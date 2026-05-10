@@ -1,0 +1,586 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-chart-line" style="margin-right: 0.5rem;"></i>{% if teacher_mode %}Teacher Dashboard{% else %}Analytics Dashboard{% endif %}</h1>
+    <p>Welcome back, {{ user.full_name }} • {{ user.role }}</p>
+  </div>
+  <div style="font-size: 0.875rem; color: #605e5c; text-align: right;">
+    <div><i class="fas fa-calendar-day"></i> Today: {{ today.strftime('%A, %B %d, %Y') }}</div>
+    <div><i class="fas fa-clock"></i> Active Term: {{ active_term.name if active_term else 'None Set' }}</div>
+    <div id="last-updated" style="font-size: 0.75rem; color: #0078d4;"><i class="fas fa-sync"></i> Updated: <span id="update-time">Just now</span></div>
+  </div>
+</div>
+
+<!-- Real-time Stats Row -->
+<div class="stats-grid">
+  <div class="stat-card live-stat">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+      <i class="fas fa-user-graduate" style="color: #0078d4; font-size: 1.25rem;"></i>
+      <h2>{% if teacher_mode %}{{ teacher_students|length }}{% else %}{{ students }}{% endif %}</h2>
+    </div>
+    <p>{% if teacher_mode %}My Students{% else %}Total Students{% endif %}</p>
+    <div class="live-indicator"><span class="pulse"></span> Live</div>
+  </div>
+  <div class="stat-card live-stat">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+      <i class="fas fa-chalkboard-teacher" style="color: #0078d4; font-size: 1.25rem;"></i>
+      <h2>{{ teachers }}</h2>
+    </div>
+    <p>{% if teacher_mode %}School Teachers{% else %}Total Teachers{% endif %}</p>
+    <div class="live-indicator"><span class="pulse"></span> Live</div>
+  </div>
+  <div class="stat-card live-stat">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+      <i class="fas fa-calendar-check" style="color: #107c10; font-size: 1.25rem;"></i>
+      <h2>{{ attendance_rate }}%</h2>
+    </div>
+    <p>Today's Attendance</p>
+    <div class="live-indicator"><span class="pulse"></span> Live</div>
+  </div>
+  <div class="stat-card live-stat">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+      <i class="fas fa-dollar-sign" style="color: #107c10; font-size: 1.25rem;"></i>
+      <h2>K{{ fees_collected }}</h2>
+    </div>
+    <p>Fees Collected</p>
+    <div class="live-indicator"><span class="pulse"></span> Live</div>
+  </div>
+</div>
+
+<!-- Charts Section -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin: 2rem 0;">
+
+  <!-- Main Charts Area -->
+  <div>
+
+    <!-- Attendance Trend Chart -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3><i class="fas fa-chart-line"></i> Attendance Trend (Last 7 Days)</h3>
+        <div class="chart-controls">
+          <button class="chart-toggle active" data-chart="line">Line</button>
+          <button class="chart-toggle" data-chart="bar">Bar</button>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="attendanceChart" width="400" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Class Enrollment Distribution -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3><i class="fas fa-users"></i> Student Distribution by Class</h3>
+      </div>
+      <div class="chart-container">
+        <canvas id="classChart" width="400" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Performance Distribution -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3><i class="fas fa-award"></i> Student Performance Distribution</h3>
+      </div>
+      <div class="chart-container">
+        <canvas id="performanceChart" width="400" height="200"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Side Panel -->
+  <div>
+
+    <!-- Fee Status Pie Chart -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3><i class="fas fa-pie-chart"></i> Fee Collection Status</h3>
+      </div>
+      <div class="chart-container">
+        <canvas id="feeChart" width="200" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Discipline Incidents -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3><i class="fas fa-exclamation-triangle"></i> Discipline Overview</h3>
+      </div>
+      <div class="chart-container">
+        <canvas id="disciplineChart" width="200" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3><i class="fas fa-tachometer-alt"></i> Key Metrics</h3>
+      </div>
+      <div class="metric-list">
+        <div class="metric-item">
+          <span class="metric-label">Pending Admissions</span>
+          <span class="metric-value">{{ pending_admissions }}</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Unpaid Fees</span>
+          <span class="metric-value">{{ unpaid_fees }}</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Active Enrollments</span>
+          <span class="metric-value">{{ active_enrollments }}</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Recent Logins (24h)</span>
+          <span class="metric-value">{{ recent_logins }}</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Today's Admissions</span>
+          <span class="metric-value">{{ today_admissions }}</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Avg Student Score</span>
+          <span class="metric-value">{{ avg_student_score }}%</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Avg Teacher Score</span>
+          <span class="metric-value">{{ avg_teacher_score }}%</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Events and Actions Row -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+
+  <!-- Upcoming Events -->
+  <div class="events-panel">
+    <h3 style="margin: 0 0 1rem 0; font-size: 1.125rem; font-weight: 600; color: #323130;">
+      <i class="fas fa-calendar-day"></i> Upcoming Events
+    </h3>
+    {% if upcoming_events %}
+    <ul class="event-list">
+      {% for event in upcoming_events %}
+      <li>
+        <strong>{{ event.title }}</strong>
+        <span>{{ event.date.strftime('%b %d') }} • {{ event.start_time }} • {{ event.location }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p style="color: #605e5c; font-style: italic;">No upcoming events scheduled.</p>
+    {% endif %}
+  </div>
+
+  <!-- Quick Actions -->
+  {% if user.role == 'SchoolHeadTeacher' %}
+  <div class="admin-note">
+    <h3 style="margin: 0 0 1rem 0; font-size: 1.125rem; font-weight: 600; color: #323130;">
+      <i class="fas fa-bolt"></i> Quick Actions
+    </h3>
+    <div class="action-grid">
+      <a class="button" href="{{ url_for('students') }}">
+        <i class="fas fa-user-graduate"></i> Students
+      </a>
+      <a class="button" href="{{ url_for('teachers') }}">
+        <i class="fas fa-chalkboard-teacher"></i> Teachers
+      </a>
+      <a class="button" href="{{ url_for('attendance') }}">
+        <i class="fas fa-calendar-check"></i> Attendance
+      </a>
+      <a class="button" href="{{ url_for('admissions') }}">
+        <i class="fas fa-file-signature"></i> Admissions
+      </a>
+      <a class="button" href="{{ url_for('fees') }}">
+        <i class="fas fa-dollar-sign"></i> Fees
+      </a>
+      <a class="button" href="{{ url_for('reports') }}">
+        <i class="fas fa-chart-bar"></i> Reports
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- Chart Scripts -->
+<script>
+// Real-time update functionality
+function updateLastUpdated() {
+    const now = new Date();
+    document.getElementById('update-time').textContent = now.toLocaleTimeString();
+}
+
+setInterval(updateLastUpdated, 30000); // Update every 30 seconds
+
+// Chart configurations
+const chartConfig = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+        legend: {
+            position: 'top',
+            labels: {
+                usePointStyle: true,
+                padding: 20,
+                font: {
+                    size: 12
+                }
+            }
+        }
+    },
+    scales: {
+        y: {
+            beginAtZero: true,
+            grid: {
+                color: 'rgba(0, 0, 0, 0.1)'
+            }
+        },
+        x: {
+            grid: {
+                color: 'rgba(0, 0, 0, 0.1)'
+            }
+        }
+    }
+};
+
+// Attendance Trend Chart
+let attendanceChart;
+function createAttendanceChart(type = 'line') {
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+
+    if (attendanceChart) {
+        attendanceChart.destroy();
+    }
+
+    attendanceChart = new Chart(ctx, {
+        type: type,
+        data: {
+            labels: {{ attendance_dates|tojson }},
+            datasets: [{
+                label: 'Attendance Rate (%)',
+                data: {{ attendance_trend|tojson }},
+                borderColor: '#0078d4',
+                backgroundColor: type === 'line' ? 'rgba(0, 120, 212, 0.1)' : 'rgba(0, 120, 212, 0.8)',
+                borderWidth: 2,
+                fill: type === 'line',
+                tension: 0.4,
+                pointBackgroundColor: '#0078d4',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            ...chartConfig,
+            plugins: {
+                ...chartConfig.plugins,
+                title: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+// Class Distribution Chart
+const classCtx = document.getElementById('classChart').getContext('2d');
+const classChart = new Chart(classCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ class_labels|tojson }},
+        datasets: [{
+            data: {{ class_counts|tojson }},
+            backgroundColor: [
+                '#0078d4', '#00bcf2', '#107c10', '#ff8c00', '#d13438',
+                '#605e5c', '#c239b3', '#00cc44', '#ff6b35', '#4a90e2'
+            ],
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverBorderWidth: 3
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'right',
+                labels: {
+                    padding: 15,
+                    usePointStyle: true
+                }
+            }
+        }
+    }
+});
+
+// Fee Status Chart
+const feeCtx = document.getElementById('feeChart').getContext('2d');
+const feeChart = new Chart(feeCtx, {
+    type: 'pie',
+    data: {
+        labels: {{ fee_labels|tojson }},
+        datasets: [{
+            data: {{ fee_counts|tojson }},
+            backgroundColor: ['#107c10', '#d13438', '#ff8c00', '#0078d4'],
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverBorderWidth: 3
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 10,
+                    usePointStyle: true
+                }
+            }
+        }
+    }
+});
+
+// Discipline Chart
+const disciplineCtx = document.getElementById('disciplineChart').getContext('2d');
+const disciplineChart = new Chart(disciplineCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ discipline_labels|tojson }},
+        datasets: [{
+            data: {{ discipline_counts|tojson }},
+            backgroundColor: ['#d13438', '#ff8c00', '#0078d4', '#107c10', '#c239b3'],
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverBorderWidth: 3
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 10,
+                    usePointStyle: true,
+                    font: {
+                        size: 10
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Performance Distribution Chart
+const perfCtx = document.getElementById('performanceChart').getContext('2d');
+const performanceChart = new Chart(perfCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ perf_labels|tojson }},
+        datasets: [{
+            label: 'Number of Students',
+            data: {{ perf_counts|tojson }},
+            backgroundColor: 'rgba(0, 188, 242, 0.8)',
+            borderColor: '#00bcf2',
+            borderWidth: 1,
+            borderRadius: 4,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        ...chartConfig,
+        plugins: {
+            ...chartConfig.plugins,
+            title: {
+                display: false
+            }
+        }
+    }
+});
+
+// Chart toggle functionality
+document.querySelectorAll('.chart-toggle').forEach(button => {
+    button.addEventListener('click', function() {
+        document.querySelectorAll('.chart-toggle').forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        createAttendanceChart(this.dataset.chart);
+    });
+});
+
+// Initialize charts
+document.addEventListener('DOMContentLoaded', function() {
+    createAttendanceChart('line');
+    updateLastUpdated();
+});
+</script>
+
+<style>
+/* Chart Cards */
+.chart-card {
+    background: var(--surface);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+}
+
+.chart-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.chart-header h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #323130;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.chart-toggle {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid rgba(0, 120, 212, 0.3);
+    background: transparent;
+    color: #0078d4;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    transition: var(--transition);
+}
+
+.chart-toggle.active {
+    background: #0078d4;
+    color: white;
+    border-color: #0078d4;
+}
+
+.chart-toggle:hover {
+    background: rgba(0, 120, 212, 0.1);
+}
+
+.chart-container {
+    position: relative;
+    height: 250px;
+}
+
+/* Live Stats */
+.live-stat {
+    position: relative;
+}
+
+.live-indicator {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 0.75rem;
+    color: #107c10;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.pulse {
+    width: 6px;
+    height: 6px;
+    background: #107c10;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 124, 16, 0.7);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 4px rgba(16, 124, 16, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 124, 16, 0);
+    }
+}
+
+/* Metric List */
+.metric-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.metric-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.metric-item:last-child {
+    border-bottom: none;
+}
+
+.metric-label {
+    font-size: 0.875rem;
+    color: #605e5c;
+}
+
+.metric-value {
+    font-weight: 600;
+    color: #323130;
+    font-size: 0.875rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .chart-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .chart-controls {
+        align-self: flex-end;
+    }
+
+    .chart-container {
+        height: 200px;
+    }
+
+    /* Stack charts vertically on mobile */
+    .chart-card {
+        margin-bottom: 1rem;
+    }
+}
+</style>
+
+{% endblock %}

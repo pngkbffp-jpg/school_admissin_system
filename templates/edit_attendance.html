@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ action }} Attendance</h1>
+</div>
+<form method="post" class="form-card">
+  <label>Student</label>
+  <select name="student_id" required>
+    {% for student in students %}
+    <option value="{{ student.id }}">{{ student.name }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Date</label>
+  <input type="date" name="date" value="{{ record.date.strftime('%Y-%m-%d') if record else '' }}" required>
+
+  <label>Status</label>
+  <select name="status" required>
+    <option value="Present">Present</option>
+    <option value="Absent">Absent</option>
+    <option value="Late">Late</option>
+    <option value="Excused">Excused</option>
+  </select>
+
+  <label>Remarks</label>
+  <textarea name="remarks">{{ record.remarks if record else '' }}</textarea>
+
+  <button type="submit" class="button">Save Attendance</button>
+</form>
+{% endblock %}

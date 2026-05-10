@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card">
+  <h1>{{ action }} Enrollment</h1>
+  <form method="post">
+    <label for="student_id">Student</label>
+    <select id="student_id" name="student_id" required>
+      <option value="">Select student</option>
+      {% for student in students %}
+      <option value="{{ student.id }}">{{ student.name }} ({{ student.grade }})</option>
+      {% endfor %}
+    </select>
+
+    <label for="term_id">Term</label>
+    <select id="term_id" name="term_id" required>
+      <option value="">Select term</option>
+      {% for term in terms %}
+      <option value="{{ term.id }}">{{ term.name }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="enrollment_date">Enrollment Date</label>
+    <input id="enrollment_date" name="enrollment_date" type="date" required value="{{ enrollment.enrollment_date.isoformat() if enrollment else '' }}">
+
+    <label for="status">Status</label>
+    <select id="status" name="status" required>
+      <option value="Active">Active</option>
+      <option value="Completed">Completed</option>
+      <option value="Cancelled">Cancelled</option>
+    </select>
+
+    <button type="submit">{{ action }}</button>
+    <a class="button secondary" href="{{ url_for('enrollments') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

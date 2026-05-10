@@ -1,0 +1,25 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card">
+  <h1>{{ action }} User</h1>
+  <form method="post">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" required value="{{ user.username if user else '' }}" {% if user %}readonly{% endif %}>
+
+    <label for="full_name">Full Name</label>
+    <input id="full_name" name="full_name" type="text" required value="{{ user.full_name if user else '' }}">
+
+    <label for="role">Role</label>
+    <select id="role" name="role" required>
+      <option value="Teacher" {% if user and user.role == 'Teacher' %}selected{% endif %}>Teacher</option>
+      <option value="SchoolHeadTeacher" {% if user and user.role == 'SchoolHeadTeacher' %}selected{% endif %}>SchoolHead Teacher</option>
+    </select>
+
+    <label for="password">Password{% if action == 'Edit' %} (leave blank to keep current){% endif %}</label>
+    <input id="password" name="password" type="password" {% if action == 'Add' %}required{% endif %}>
+
+    <button type="submit">{{ action }}</button>
+    <a class="button secondary" href="{{ url_for('users') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

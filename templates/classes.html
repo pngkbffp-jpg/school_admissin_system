@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Classrooms</h1>
+  {% if session.user_role == 'SchoolHeadTeacher' %}
+  <a class="button" href="{{ url_for('add_class') }}">Add New Class</a>
+  {% endif %}
+</div>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Grade</th>
+      <th>Form Teacher</th>
+      <th>Schedule</th>
+      <th>Notes</th>
+      {% if session.user_role == 'SchoolHeadTeacher' %}<th>Actions</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for class_room in classes %}
+    <tr>
+      <td>{{ class_room.name }}</td>
+      <td>{{ class_room.grade }}</td>
+      <td>{{ class_room.form_teacher.name if class_room.form_teacher else 'Unassigned' }}</td>
+      <td>{{ class_room.schedule or '—' }}</td>
+      <td>{{ class_room.notes or '—' }}</td>
+      {% if session.user_role == 'SchoolHeadTeacher' %}
+      <td>
+        <a href="{{ url_for('edit_class', class_id=class_room.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete_class', class_id=class_room.id) }}" style="display:inline">
+          <button type="submit" class="link-button">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

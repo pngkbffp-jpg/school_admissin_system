@@ -1,0 +1,42 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Admin Reports</h1>
+</div>
+<div class="stats-grid">
+  <div class="stat-card">
+    <h2>Student Count by Grade</h2>
+    <ul class="report-list">
+      {% for grade, count in grade_report %}
+      <li><strong>{{ grade }}:</strong> {{ count }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="stat-card">
+    <h2>Teacher Count by Subject</h2>
+    <ul class="report-list">
+      {% for subject, count in subject_report %}
+      <li><strong>{{ subject }}:</strong> {{ count }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card">
+    <h2>Enrollments by Term</h2>
+    <ul class="report-list">
+      {% for term, count in term_report %}
+      <li><strong>{{ term }}:</strong> {{ count }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="stat-card">
+    <h2>Enrollments by Grade</h2>
+    <ul class="report-list">
+      {% for grade, count in enrollment_by_grade %}
+      <li><strong>{{ grade }}:</strong> {{ count }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

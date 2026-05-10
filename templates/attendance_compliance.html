@@ -1,0 +1,54 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Daily Attendance Compliance</h1>
+  <p>Today's attendance summary and compliance tracking.</p>
+</div>
+<div class="stats-grid">
+  <div class="stat-card">
+    <h2>{{ present_count }}</h2>
+    <p>Present Today</p>
+  </div>
+  <div class="stat-card">
+    <h2>{{ late_count }}</h2>
+    <p>Late Today</p>
+  </div>
+  <div class="stat-card">
+    <h2>{{ absent_count }}</h2>
+    <p>Absent Today</p>
+  </div>
+  <div class="stat-card">
+    <h2>{{ compliance_rate }}%</h2>
+    <p>Daily Compliance Rate</p>
+  </div>
+  <div class="stat-card">
+    <h2>{{ weekly_rate }}%</h2>
+    <p>Weekly Compliance Rate</p>
+  </div>
+  <div class="stat-card">
+    <h2>{{ total_students }}</h2>
+    <p>Total Students</p>
+  </div>
+</div>
+<div class="data-section">
+  <h2>Today's Attendance Details</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Status</th>
+        <th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in today_attendance %}
+      <tr>
+        <td>{{ record.student.name }}</td>
+        <td>{{ record.status }}</td>
+        <td>{{ record.remarks or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

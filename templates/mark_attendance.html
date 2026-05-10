@@ -1,0 +1,49 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Mark Daily Attendance</h1>
+  <p>Mark attendance for all students for the selected date.</p>
+</div>
+<form method="post" class="form-card">
+  <label>Date</label>
+  <input type="date" name="date" value="{{ today }}" required>
+
+  <div class="attendance-grid">
+    {% for student in students %}
+    <div class="attendance-row">
+      <span>{{ student.name }}</span>
+      <select name="status_{{ student.id }}">
+        <option value="Present">Present</option>
+        <option value="Late">Late</option>
+        <option value="Absent">Absent</option>
+        <option value="Excused">Excused</option>
+      </select>
+      <input type="text" name="remarks_{{ student.id }}" placeholder="Remarks">
+    </div>
+    {% endfor %}
+  </div>
+
+  <button type="submit" class="button">Save Attendance</button>
+</form>
+<style>
+.attendance-grid {
+  display: grid;
+  gap: 10px;
+}
+.attendance-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+.attendance-row span {
+  flex: 1;
+  font-weight: bold;
+}
+.attendance-row select, .attendance-row input {
+  flex: 0 0 auto;
+}
+</style>
+{% endblock %}

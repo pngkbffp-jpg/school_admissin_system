@@ -1,0 +1,42 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ action }} Fee Payment</h1>
+</div>
+<form method="post" class="form-card">
+  <label>Student</label>
+  <select name="student_id" required>
+    {% for student in students %}
+    <option value="{{ student.id }}" {% if payment and payment.student_id == student.id %}selected{% endif %}>{{ student.name }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Term</label>
+  <select name="term_id" required>
+    {% for term in terms %}
+    <option value="{{ term.id }}" {% if payment and payment.term_id == term.id %}selected{% endif %}>{{ term.name }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Amount</label>
+  <input type="number" name="amount" value="{{ payment.amount if payment else '' }}" step="0.01" required>
+
+  <label>Due Date</label>
+  <input type="date" name="due_date" value="{{ payment.due_date.strftime('%Y-%m-%d') if payment else '' }}" required>
+
+  <label>Payment Date</label>
+  <input type="date" name="payment_date" value="{{ payment.payment_date.strftime('%Y-%m-%d') if payment and payment.payment_date else '' }}">
+
+  <label>Payment Method</label>
+  <input type="text" name="payment_method" value="{{ payment.payment_method if payment else '' }}">
+
+  <label>Status</label>
+  <select name="status" required>
+    <option value="Pending" {% if payment and payment.status == 'Pending' %}selected{% endif %}>Pending</option>
+    <option value="Paid" {% if payment and payment.status == 'Paid' %}selected{% endif %}>Paid</option>
+    <option value="Overdue" {% if payment and payment.status == 'Overdue' %}selected{% endif %}>Overdue</option>
+  </select>
+
+  <button type="submit" class="button">{{ action }} Payment</button>
+</form>
+{% endblock %}

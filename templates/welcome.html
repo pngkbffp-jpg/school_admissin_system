@@ -1,0 +1,27 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="welcome-page">
+  <div class="welcome-card">
+    <h1>PNG School Admission System</h1>
+    <p>Welcome to the school management dashboard for admission tracking, attendance compliance, scorecards and teacher-led performance insights.</p>
+    <div class="welcome-actions">
+      <a class="button primary" href="{{ url_for('login') }}">Sign In</a>
+      <a class="button secondary" href="{{ url_for('admission_request') }}">Request Admission</a>
+    </div>
+    <div class="welcome-features">
+      <div>
+        <h3>Teacher Access</h3>
+        <p>View class analytics, attendance compliance and your student assignments.</p>
+      </div>
+      <div>
+        <h3>Admin Oversight</h3>
+        <p>Manage admissions, fees, schedules and school-wide reports.</p>
+      </div>
+      <div>
+        <h3>Student Requests</h3>
+        <p>Track admission requests and monitor progress through the enrollment workflow.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

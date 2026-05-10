@@ -1,0 +1,31 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card">
+  <h1>{{ action }} Event</h1>
+  <form method="post">
+    <label for="title">Title</label>
+    <input id="title" name="title" type="text" required value="{{ event.title if event else '' }}">
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description">{{ event.description if event else '' }}</textarea>
+
+    <label for="date">Date</label>
+    <input id="date" name="date" type="date" required value="{{ event.date.isoformat() if event else '' }}">
+
+    <label for="start_time">Start Time</label>
+    <input id="start_time" name="start_time" type="text" placeholder="08:00" value="{{ event.start_time if event else '' }}">
+
+    <label for="end_time">End Time</label>
+    <input id="end_time" name="end_time" type="text" placeholder="09:30" value="{{ event.end_time if event else '' }}">
+
+    <label for="location">Location</label>
+    <input id="location" name="location" type="text" value="{{ event.location if event else '' }}">
+
+    <label for="event_type">Event Type</label>
+    <input id="event_type" name="event_type" type="text" value="{{ event.event_type if event else '' }}">
+
+    <button type="submit">{{ action }}</button>
+    <a class="button secondary" href="{{ url_for('events') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

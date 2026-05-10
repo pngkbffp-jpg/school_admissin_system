@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card">
+  <h1>{{ action }} Teacher Scorecard</h1>
+  <form method="post">
+    <label for="teacher_id">Teacher</label>
+    <select id="teacher_id" name="teacher_id" required>
+      <option value="">Select teacher</option>
+      {% for teacher in teachers %}
+      <option value="{{ teacher.id }}" {% if scorecard and scorecard.teacher_id == teacher.id %}selected{% endif %}>{{ teacher.name }} ({{ teacher.subject }})</option>
+      {% endfor %}
+    </select>
+
+    <label for="date">Date</label>
+    <input id="date" name="date" type="date" required value="{{ scorecard.date.isoformat() if scorecard else '' }}">
+
+    <label for="score">Score (%)</label>
+    <input id="score" name="score" type="number" min="0" max="100" required value="{{ scorecard.score if scorecard else '' }}">
+
+    <label for="status">Status</label>
+    <input id="status" name="status" type="text" required value="{{ scorecard.status if scorecard else '' }}">
+
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes">{{ scorecard.notes if scorecard else '' }}</textarea>
+
+    <button type="submit">{{ action }}</button>
+    <a class="button secondary" href="{{ url_for('teacher_scorecards') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

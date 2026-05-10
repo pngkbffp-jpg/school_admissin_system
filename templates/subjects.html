@@ -1,0 +1,38 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Subjects</h1>
+  {% if session.user_role == 'SchoolHeadTeacher' %}
+  <a class="button" href="{{ url_for('add_subject') }}">Add New Subject</a>
+  {% endif %}
+</div>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Name</th>
+      <th>Grade</th>
+      <th>Description</th>
+      {% if session.user_role == 'SchoolHeadTeacher' %}<th>Actions</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for subject in subjects %}
+    <tr>
+      <td>{{ subject.code }}</td>
+      <td>{{ subject.name }}</td>
+      <td>{{ subject.grade }}</td>
+      <td>{{ subject.description or '—' }}</td>
+      {% if session.user_role == 'SchoolHeadTeacher' %}
+      <td>
+        <a href="{{ url_for('edit_subject', subject_id=subject.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete_subject', subject_id=subject.id) }}" style="display:inline">
+          <button type="submit" class="link-button">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

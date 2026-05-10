@@ -1,0 +1,39 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Student Punctuality Scores</h1>
+  {% if session.user_role == 'SchoolHeadTeacher' %}
+  <a class="button" href="{{ url_for('add_student_scorecard') }}">Add Scorecard</a>
+  {% endif %}
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Student</th>
+      <th>Date</th>
+      <th>Score</th>
+      <th>Status</th>
+      <th>Notes</th>
+      {% if session.user_role == 'SchoolHeadTeacher' %}<th>Actions</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for card in scorecards %}
+    <tr>
+      <td>{{ card.student.name }}</td>
+      <td>{{ card.date.strftime('%Y-%m-%d') }}</td>
+      <td>{{ card.score }}%</td>
+      <td>{{ card.status }}</td>
+      <td>{{ card.notes }}</td>
+      {% if session.user_role == 'SchoolHeadTeacher' %}
+      <td>
+        <form action="{{ url_for('delete_student_scorecard', scorecard_id=card.id) }}" method="post" class="inline-form">
+          <button class="small-button danger" type="submit">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

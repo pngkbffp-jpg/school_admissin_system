@@ -1,0 +1,17 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card auth-card">
+  <h1>Login</h1>
+  <form method="post">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" required>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required>
+
+    <button type="submit">Sign In</button>
+  </form>
+  <p>Use <strong>schoolhead/admin123</strong> for SchoolHead Teacher access.</p>
+  <p>Use <strong>grace/teacher123</strong> or <strong>leo/teacher123</strong> for teacher access.</p>
+</div>
+{% endblock %}

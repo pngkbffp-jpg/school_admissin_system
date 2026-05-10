@@ -1,0 +1,29 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card">
+  <h1>{{ action }} Term</h1>
+  <form method="post">
+    <label for="name">Term Name</label>
+    <input id="name" name="name" type="text" required value="{{ term.name if term else '' }}">
+
+    <label for="start_date">Start Date</label>
+    <input id="start_date" name="start_date" type="date" required value="{{ term.start_date.isoformat() if term else '' }}">
+
+    <label for="end_date">End Date</label>
+    <input id="end_date" name="end_date" type="date" required value="{{ term.end_date.isoformat() if term else '' }}">
+
+    <label for="status">Status</label>
+    <select id="status" name="status" required>
+      <option value="Upcoming" {% if term and term.status == 'Upcoming' %}selected{% endif %}>Upcoming</option>
+      <option value="Active" {% if term and term.status == 'Active' %}selected{% endif %}>Active</option>
+      <option value="Completed" {% if term and term.status == 'Completed' %}selected{% endif %}>Completed</option>
+    </select>
+
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes">{{ term.notes if term else '' }}</textarea>
+
+    <button type="submit">{{ action }}</button>
+    <a class="button secondary" href="{{ url_for('terms') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

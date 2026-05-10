@@ -1,0 +1,28 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ action }} Discipline Record</h1>
+</div>
+<form method="post" class="form-card">
+  <label>Student</label>
+  <select name="student_id" required>
+    {% for student in students %}
+    <option value="{{ student.id }}">{{ student.name }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Date</label>
+  <input type="date" name="date" required>
+
+  <label>Category</label>
+  <input type="text" name="category" required>
+
+  <label>Action Taken</label>
+  <textarea name="action_taken" required></textarea>
+
+  <label>Remarks</label>
+  <textarea name="remarks"></textarea>
+
+  <button type="submit" class="button">Save Record</button>
+</form>
+{% endblock %}

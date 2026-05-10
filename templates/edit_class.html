@@ -1,0 +1,29 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ action }} Class</h1>
+</div>
+<form method="post" class="form-card">
+  <label>Class Name</label>
+  <input type="text" name="name" value="{{ class_room.name if class_room else '' }}" required>
+
+  <label>Grade</label>
+  <input type="text" name="grade" value="{{ class_room.grade if class_room else '' }}" required>
+
+  <label>Form Teacher</label>
+  <select name="form_teacher_id">
+    <option value="">Unassigned</option>
+    {% for teacher in teachers %}
+    <option value="{{ teacher.id }}" {% if class_room and class_room.form_teacher_id == teacher.id %}selected{% endif %}>{{ teacher.name }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Schedule</label>
+  <textarea name="schedule">{{ class_room.schedule if class_room else '' }}</textarea>
+
+  <label>Notes</label>
+  <textarea name="notes">{{ class_room.notes if class_room else '' }}</textarea>
+
+  <button type="submit" class="button">{{ action }} Class</button>
+</form>
+{% endblock %}
